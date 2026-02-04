@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+    <title>Amis | Ulivertia</title>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">ULIVERTIA</a>
+        <div class="top-right"><span id="header-coins">💰 0</span></div>
+    </header>
+
+    <div class="wrapper">
+        <nav>
+            <a href="index.html" class="nav-item">🏠 Accueil</a>
+            <a href="profile.html" class="nav-item">👤 Profil</a>
+            <a href="friends.html" class="nav-item active">👥 Amis</a>
+            <a href="marketplace.html" class="nav-item">🛒 Marketplace</a>
+            <a href="settings.html" class="nav-item">⚙️ Paramètres</a>
+        </nav>
+
+        <main>
+            <h2>Chercher un joueur</h2>
+            <div style="display: flex; gap: 10px; margin-bottom: 30px;">
+                <input type="text" id="search-input" class="search-bar" placeholder="Entrez un pseudo..." style="flex: 1;">
+                <button class="btn-play" onclick="searchPlayer()" style="width: auto; padding: 0 20px;">Rechercher</button>
+            </div>
+
+            <div id="search-results"></div>
+
+            <hr style="border: 0.5px solid var(--border); margin: 30px 0;">
+            
+            <h2>Mes Amis</h2>
+            <div id="friends-list" class="grid"></div>
+        </main>
+    </div>
+
+    <script>
+        const currentUser = localStorage.getItem('currentUser');
+        let db = JSON.parse(localStorage.getItem('usersDatabase')) || {};
+
+        function searchPlayer() {
+            const query = document.getElementById('search-input').value.trim();
+            const resultsDiv = document.getElementById('search-results');
+            resultsDiv.innerHTML = "";
+
+            if (db[query] && query !== currentUser) {
+                resultsDiv.innerHTML = `
+                    <div class="search-result-card">
+                        <span>👤 <strong>${query}</strong></span>
+                        <button class="btn-play" style="width:auto; padding:8px 15px;" onclick="viewProfile('${query}')">Voir Profil</button>
+                    </div>`;
+            } else {
+                resultsDiv.innerHTML = "<p style='color:var(--text-muted);'>Aucun joueur trouvé.</p>";
+            }
+        }
+
+        function viewProfile(username) {
+            localStorage.setItem('viewingUser', username);
+            window.location.href = 'profile.html';
+        }
+
+        function displayFriends() {
+            const list = document.getElementById('friends-list');
+            const myFriends = db[currentUser].friends || [];
+            list.innerHTML = myFriends.length ? "" : "<p>Vous n'avez pas encore d'amis.</p>";
+            
+            myFriends.forEach(f => {
+                list.innerHTML += `
+                    <div class="card" onclick="viewProfile('${f}')">
+                        <div class="thumb" style="border-radius:50%; width:60px; height:60px; margin:auto;">👤</div>
+                        <div style="text-align:center; font-weight:bold;">${f}</div>
+                    </div>`;
+            });
+        }
+        displayFriends();
+    </script>
+</body>
+</html>

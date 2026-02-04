@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+    <title>Connexion | Ulivertia</title>
+</head>
+<body style="justify-content: center; align-items: center; display: flex; height: 100vh;">
+    <div class="form-card" style="width: 400px;">
+        <h1 id="form-title" style="text-align: center;">Connexion</h1>
+        
+        <div class="input-group">
+            <label>Pseudo</label>
+            <input type="text" id="auth-user" class="input-field" placeholder="Nom d'utilisateur">
+        </div>
+        <div class="input-group">
+            <label>Mot de passe</label>
+            <input type="password" id="auth-pass" class="input-field" placeholder="••••••••">
+        </div>
+
+        <button class="btn-play" id="main-btn" onclick="handleAuth()">Se connecter</button>
+        
+        <p id="msg" style="font-size: 14px; margin-top: 15px; text-align: center;"></p>
+        
+        <hr style="border: 0.5px solid var(--border); margin: 20px 0;">
+        
+        <p style="text-align: center; font-size: 14px; color: var(--text-muted);">
+            <span id="toggle-text">Pas de compte ?</span> 
+            <a href="#" onclick="toggleMode()" id="toggle-link" style="color: var(--accent-blue); text-decoration: none;">Créer un compte</a>
+        </p>
+    </div>
+
+    <script>
+        let isLoginMode = true;
+
+        function toggleMode() {
+            isLoginMode = !isLoginMode;
+            document.getElementById('form-title').innerText = isLoginMode ? "Connexion" : "Création de compte";
+            document.getElementById('main-btn').innerText = isLoginMode ? "Se connecter" : "S'inscrire";
+            document.getElementById('toggle-text').innerText = isLoginMode ? "Pas de compte ?" : "Déjà un compte ?";
+            document.getElementById('toggle-link').innerText = isLoginMode ? "Créer un compte" : "Se connecter";
+        }
+
+        function handleAuth() {
+            const user = document.getElementById('auth-user').value.trim();
+            const pass = document.getElementById('auth-pass').value.trim();
+            const msg = document.getElementById('msg');
+
+            // Récupérer la liste des utilisateurs sur le PC (ou créer une liste vide)
+            let users = JSON.parse(localStorage.getItem('usersDatabase')) || {};
+
+            if (!user || !pass) {
+                msg.style.color = "#ff4444";
+                msg.innerText = "Veuillez remplir tous les champs.";
+                return;
+            }
+
+            if (isLoginMode) {
+                // MODE CONNEXION
+                if (users[user] && users[user].password === pass) {
+                    localStorage.setItem('currentUser', user);
+                    localStorage.setItem('isLoggedIn', 'true');
+                    window.location.href = 'index.html';
+                } else {
+                    msg.style.color = "#ff4444";
+                    msg.innerText = "Erreur : Pseudo ou mot de passe incorrect.";
+                }
+            } else {
+                // MODE INSCRIPTION
+                if (users[user]) {
+                    msg.style.color = "#ff4444";
+                    msg.innerText = "Erreur : Ce pseudo est déjà pris.";
+                } else {
+                    users[user] = { password: pass, bio: "Nouveau joueur sur Polytoria !", coins: 1500 };
+                    localStorage.setItem('usersDatabase', JSON.stringify(users));
+                    msg.style.color = "#28a745";
+                    msg.innerText = "Compte créé ! Vous pouvez vous connecter.";
+                    toggleMode();
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+    <title>Paramètres | Ulivertia</title>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">ULIVERTIA</a>
+        <div class="top-right"><button onclick="logout()" style="background:none; border:none; color:white; cursor:pointer;">Déconnexion</button></div>
+    </header>
+
+    <div class="wrapper">
+        <nav>
+            <a href="index.html" class="nav-item">🏠 Accueil</a>
+            <a href="profile.html" class="nav-item">👤 Profil</a>
+            <a href="friends.html" class="nav-item">👥 Amis</a>
+            <a href="marketplace.html" class="nav-item">🛒 Marketplace</a>
+            <a href="settings.html" class="nav-item active">⚙️ Paramètres</a>
+        </nav>
+
+        <main>
+            <h2>Paramètres du compte</h2>
+            <div class="form-card">
+                <div class="input-group">
+                    <label>Changer le Pseudo</label>
+                    <input type="text" id="set-username" class="input-field">
+                </div>
+                <div class="input-group">
+                    <label>Biographie</label>
+                    <textarea id="set-bio" class="input-field" rows="4"></textarea>
+                </div>
+                <button class="btn-play" onclick="updateProfile()">Enregistrer les changements</button>
+                <p id="save-confirm" style="color: var(--accent-green); margin-top: 10px; display: none;">Sauvegardé sur votre PC !</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+    const currentUser = localStorage.getItem('currentUser');
+    if (!currentUser) { window.location.href = 'login.html'; }
+
+    let users = JSON.parse(localStorage.getItem('usersDatabase'));
+    
+    // Remplir les champs
+    document.getElementById('set-username').value = currentUser;
+    document.getElementById('set-bio').value = users[currentUser].bio;
+
+    function updateProfile() {
+        const newBio = document.getElementById('set-bio').value;
+        
+        // On met à jour la bio dans l'objet global
+        users[currentUser].bio = newBio;
+        
+        // On sauvegarde le tout sur le PC
+        localStorage.setItem('usersDatabase', JSON.stringify(users));
+
+        document.getElementById('save-confirm').style.display = 'block';
+        setTimeout(() => { document.getElementById('save-confirm').style.display = 'none'; }, 2000);
+    }
+
+    function logout() {
+        localStorage.removeItem('currentUser');
+        localStorage.setItem('isLoggedIn', 'false');
+        window.location.href = 'login.html';
+    }
+</script>
+</body>
+</html>

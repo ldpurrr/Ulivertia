@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+    <title>Profil | Ulivertia</title>
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">ULIVERTIA</a>
+        <div class="top-right"><span id="header-coins">💰 0</span></div>
+    </header>
+
+    <div class="wrapper">
+        <nav>
+            <a href="index.html" class="nav-item">🏠 Accueil</a>
+            <a href="profile.html" class="nav-item active">👤 Profil</a>
+            <a href="friends.html" class="nav-item">👥 Amis</a>
+            <a href="marketplace.html" class="nav-item">🛒 Marketplace</a>
+            <a href="settings.html" class="nav-item">⚙️ Paramètres</a>
+        </nav>
+
+        <main id="profile-content">
+            </main>
+    </div>
+
+    <script>
+        const currentUser = localStorage.getItem('currentUser');
+        // Si on ne regarde personne en particulier, on regarde notre propre profil
+        let viewingUser = localStorage.getItem('viewingUser') || currentUser;
+        let db = JSON.parse(localStorage.getItem('usersDatabase')) || {};
+
+        function renderProfile() {
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const user = db[viewingUser];
+            if (!user) {
+                document.getElementById('profile-content').innerHTML = "<h2>Utilisateur introuvable</h2>";
+                return;
+            }
+
+            const isMe = (currentUser === viewingUser);
+            const isFriend = db[currentUser].friends?.includes(viewingUser);
+            
+            // Mise à jour des coins dans le header
+            document.getElementById('header-coins').innerText = "💰 " + (db[currentUser].coins || 0);
+
+            document.getElementById('profile-content').innerHTML = `
+                <div class="profile-box">
+                    <div class="avatar-display" style="display: flex; align-items: center; justify-content: center; font-size: 50px; background: #111;">👤</div>
+                    <div style="flex:1;">
+                        <h1>${viewingUser} <span style="font-size:14px; color:var(--accent-green);">[Joueur]</span></h1>
+                        <p style="color:var(--text-muted); margin-top: 10px;">${user.bio || "Aucune description."}</p>
+                        
+                        <div class="action-buttons">
+                            ${!isMe ? `
+                                <button class="btn-action btn-friend" onclick="toggleFriend()">${isFriend ? '❌ Unfriend' : '➕ Ajouter en ami'}</button>
+                                <button class="btn-action btn-msg" onclick="goToMessages()">💬 Message</button>
+                                <button class="btn-action" style="background:#666; color:white;">🔔 Follow</button>
+                                <button class="btn-action btn-block" onclick="alert('Joueur bloqué')">🚫 Bloquer</button>
+                            ` : `
+                                <button class="btn-action btn-msg" onclick="location.href='settings.html'">⚙️ Modifier mon profil</button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleFriend() {
+            if (!db[currentUser].friends) db[currentUser].friends = [];
+            if (!db[viewingUser].friends) db[viewingUser].friends = [];
+
+            const index = db[currentUser].friends.indexOf(viewingUser);
+            if (index > -1) {
+                // Supprimer l'ami
+                db[currentUser].friends.splice(index, 1);
+                const otherIndex = db[viewingUser].friends.indexOf(currentUser);
+                if (otherIndex > -1) db[viewingUser].friends.splice(otherIndex, 1);
+            } else {
+                // Ajouter l'ami
+                db[currentUser].friends.push(viewingUser);
+                db[viewingUser].friends.push(currentUser);
+            }
+
+            localStorage.setItem('usersDatabase', JSON.stringify(db));
+            renderProfile();
+        }
+
+        function goToMessages() {
+            localStorage.setItem('chatWith', viewingUser);
+            window.location.href = 'messages.html';
+        }
+
+        renderProfile();
+    </script>
+</body>
+</html>

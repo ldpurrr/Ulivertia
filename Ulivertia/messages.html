@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+    <title>Messages | Ulivertia</title>
+</head>
+<body>
+    <header><a href="index.html" class="logo">ULIVERTIA</a></header>
+    <div class="wrapper">
+        <nav><a href="index.html" class="nav-item">🏠 Accueil</a></nav>
+        <main>
+            <div class="card" style="height: 400px; display: flex; flex-direction: column;">
+                <div style="padding-bottom:10px; border-bottom:1px solid var(--border);">
+                    <strong>Discussion avec ${localStorage.getItem('viewingUser') || 'Joueur'}</strong>
+                </div>
+                <div id="chat-box" style="flex:1; overflow-y:auto; padding:15px; color:var(--text-muted);">
+                    Dites bonjour !
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <input type="text" class="input-field" placeholder="Votre message...">
+                    <button class="btn-play" style="width:auto; padding:0 20px;">Envoyer</button>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
